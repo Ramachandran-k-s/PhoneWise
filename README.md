@@ -60,7 +60,7 @@ The final application provides personalized smartphone recommendations through a
 ## ✨ Features
 
 * Machine Learning-based smartphone recommendation
-* Budget-based phone suggestions
+* Hard maximum budget: up to five matching phones, never above the stated budget; if none qualify, the app explains why
 * Personalized recommendations based on user preferences
 * Responsive web interface
 * Fast recommendation system
@@ -156,6 +156,21 @@ Open your browser and visit:
 ```text
 http://127.0.0.1:5000
 ```
+
+---
+
+## 🧪 Budget Regression Tests
+
+Run from the project directory after installing dependencies:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests cover the recommender and Flask form, including strict budget compliance,
+fewer than five matches, no matches, and invalid budget input. The other
+specifications remain ranking preferences. Prices are from the bundled dataset,
+not live retailer prices.
 
 ---
 

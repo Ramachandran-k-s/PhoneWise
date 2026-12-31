@@ -1,3 +1,5 @@
+import math
+
 from flask import Flask, render_template, request
 from recommender import recommend_phone
 
@@ -11,9 +13,18 @@ def home():
 
 @app.route("/recommend", methods=["POST"])
 def recommend():
+    try:
+        budget = int(request.form.get("price", ""))
+        if budget <= 0 or not math.isfinite(budget):
+            raise ValueError
+    except (ValueError, OverflowError):
+        return render_template(
+            "index.html",
+            budget_error="Enter a positive whole-number budget."
+        ), 400
 
     phones = recommend_phone(
-        price=int(request.form["price"]),
+        price=budget,
         is5g=int(request.form["is5g"]),
         battery=int(request.form["battery"]),
         fast_charging=int(request.form["fast_charging"]),
@@ -31,7 +42,8 @@ def recommend():
 
     return render_template(
         "index.html",
-        phones=phones
+        phones=phones,
+        budget=budget
     )
 
 

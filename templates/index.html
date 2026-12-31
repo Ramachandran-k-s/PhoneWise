@@ -84,7 +84,7 @@ Customize Your Phone
 
 <div class="input-group">
 <label><i class="fa-solid fa-indian-rupee-sign"></i> Budget</label>
-<input type="number" name="price" placeholder="Enter Budget" required>
+<input type="number" name="price" placeholder="Enter maximum budget" min="1" step="1" value="{{ budget if budget is defined else '' }}" required>
 </div>
 
 <div class="input-group">
@@ -231,6 +231,10 @@ Recommend Phones
 
 </form>
 
+{% if budget_error %}
+<p class="results" role="alert">{{ budget_error }}</p>
+{% endif %}
+
 {% if phones %}
 
 <div class="results">
@@ -285,6 +289,11 @@ Recommended Smartphones
 
 </div>
 
+{% elif phones is defined and not budget_error %}
+<div class="results" role="status">
+<h2 class="section-title">No phones found within ₹{{ budget }}</h2>
+<p>Try increasing your budget. We won't recommend phones above your limit.</p>
+</div>
 {% endif %}
 
 </div>

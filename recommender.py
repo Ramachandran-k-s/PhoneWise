@@ -1,3 +1,5 @@
+import math
+
 import pandas as pd
 import joblib
 
@@ -30,6 +32,9 @@ def recommend_phone(
     processor,
     os
 ):
+    if not math.isfinite(price) or price <= 0:
+        raise ValueError("Budget must be a positive finite number.")
+
     # Convert input to lowercase
     processor = processor.lower()
     os = os.lower()
@@ -60,11 +65,13 @@ def recommend_phone(
     # Apply feature weights
     user_scaled = user_scaled * weights
 
-    # Find nearest phones
-    distances, indices = knn.kneighbors(user_scaled)
+    # Rank all phones with the existing weighted KNN model. Filtering only
+    # its first five results could miss eligible phones farther down the list.
+    _, indices = knn.kneighbors(user_scaled, n_neighbors=len(df))
 
-    # Get recommendations
-    recommendations = df.iloc[indices[0]]
+    # Budget is a hard maximum; other specifications remain preferences.
+    ranked = df.iloc[indices[0]]
+    recommendations = ranked.loc[ranked["price"] <= price].head(knn.n_neighbors)
 
     # Return selected columns
     return recommendations[
