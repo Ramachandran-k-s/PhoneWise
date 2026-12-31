@@ -16,12 +16,12 @@ class BudgetRecommendationTests(unittest.TestCase):
         for budget in (5000, 10000, 15000, 20000, 30000):
             with self.subTest(budget=budget):
                 phones = recommend_phone(price=budget, **PREFERENCES)
-                eligible_count = int((df["price"] <= budget).sum())
+                eligible_count = int(((df["price"] <= budget) & (df["os"] == "android") & (df["5G_or_not"] == 1)).sum())
                 self.assertEqual(len(phones), min(5, eligible_count))
                 self.assertTrue((phones["price"] <= budget).all())
 
     def test_inclusive_cap_and_fewer_than_five(self):
-        budget = int(df["price"].min())
+        budget = int(df.loc[(df["os"] == "android") & (df["5G_or_not"] == 1), "price"].min())
         phones = recommend_phone(price=budget, **PREFERENCES)
         self.assertGreater(len(phones), 0)
         self.assertLess(len(phones), 5)
@@ -51,7 +51,7 @@ class BudgetWebTests(unittest.TestCase):
         response = self.client.post("/recommend", data={**PREFERENCES, "price": 10000})
         self.assertEqual(response.status_code, 200)
         prices = re.findall(r'<span class="price">\s*₹(\d+)', response.get_data(as_text=True))
-        self.assertEqual(len(prices), 5)
+        self.assertEqual(len(prices), 4)
         self.assertTrue(all(int(price) <= 10000 for price in prices))
 
     def test_no_results_are_explained(self):

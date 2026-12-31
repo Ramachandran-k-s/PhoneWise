@@ -16,6 +16,7 @@ scaler = joblib.load("scaler.pkl")
 processor_encoder = joblib.load("processor_encoder.pkl")
 os_encoder = joblib.load("os_encoder.pkl")
 weights = joblib.load("weights.pkl")
+VALID_OS = frozenset(os_encoder.classes_)
 
 
 def recommend_phone(
@@ -35,13 +36,14 @@ def recommend_phone(
     if not math.isfinite(price) or price <= 0:
         raise ValueError("Budget must be a positive finite number.")
 
-    # Convert input to lowercase
-    processor = processor.lower()
-    os = os.lower()
+    # OS and 5G are requirements, not just similarity preferences.
+    requested_os = os.strip().lower()
+    if requested_os not in VALID_OS or is5g not in (0, 1):
+        raise ValueError("Choose a valid operating system and 5G option.")
 
-    # Encode text inputs
-    processor = processor_encoder.transform([processor])[0]
-    os = os_encoder.transform([os])[0]
+    # Encode text inputs without losing the requested OS label.
+    processor = processor_encoder.transform([processor.lower()])[0]
+    os = os_encoder.transform([requested_os])[0]
 
     # Create DataFrame with same column names used during training
     user = pd.DataFrame([{
@@ -69,9 +71,14 @@ def recommend_phone(
     # its first five results could miss eligible phones farther down the list.
     _, indices = knn.kneighbors(user_scaled, n_neighbors=len(df))
 
-    # Budget is a hard maximum; other specifications remain preferences.
+    # Keep only exact requirements, in the existing KNN similarity order.
     ranked = df.iloc[indices[0]]
-    recommendations = ranked.loc[ranked["price"] <= price].head(knn.n_neighbors)
+    matches = (
+        (ranked["price"] <= price)
+        & (ranked["os"] == requested_os)
+        & (ranked["5G_or_not"] == is5g)
+    )
+    recommendations = ranked.loc[matches].head(knn.n_neighbors)
 
     # Return selected columns
     return recommendations[
@@ -85,7 +92,8 @@ def recommend_phone(
             "battery_capacity",
             "processor_brand",
             "primary_camera_rear",
-            "5G_or_not"
+            "5G_or_not",
+            "os"
         ]
     ]
 

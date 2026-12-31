@@ -92,9 +92,9 @@ Customize Your Phone
 
 <select name="is5g">
 
-<option value="1">Yes</option>
+<option value="1" {% if selected_5g is not defined or selected_5g == 1 %}selected{% endif %}>Yes (5G only)</option>
 
-<option value="0">No</option>
+<option value="0" {% if selected_5g is defined and selected_5g == 0 %}selected{% endif %}>No (non-5G only)</option>
 
 </select>
 
@@ -211,9 +211,9 @@ Customize Your Phone
 
 <select name="os">
 
-<option>android</option>
-<option>ios</option>
-<option>other</option>
+<option value="android" {% if selected_os is not defined or selected_os == "android" %}selected{% endif %}>Android</option>
+<option value="ios" {% if selected_os is defined and selected_os == "ios" %}selected{% endif %}>iOS</option>
+<option value="other" {% if selected_os is defined and selected_os == "other" %}selected{% endif %}>Other</option>
 
 </select>
 
@@ -233,6 +233,10 @@ Recommend Phones
 
 {% if budget_error %}
 <p class="results" role="alert">{{ budget_error }}</p>
+{% endif %}
+
+{% if filter_error %}
+<p class="results" role="alert">{{ filter_error }}</p>
 {% endif %}
 
 {% if phones %}
@@ -276,6 +280,8 @@ Recommended Smartphones
 <p><i class="fa-solid fa-battery-full"></i> {{ phone.battery_capacity }} mAh</p>
 
 <p><i class="fa-solid fa-microchip"></i> {{ phone.processor_brand }}</p>
+<p><i class="fa-solid fa-mobile-screen"></i> OS: {{ {"android": "Android", "ios": "iOS", "other": "Other"}[phone.os] }}</p>
+<p><i class="fa-solid fa-signal"></i> 5G: {{ "Yes" if phone["5G_or_not"] == 1 else "No" }}</p>
 
 <p><i class="fa-solid fa-camera"></i> {{ phone.primary_camera_rear }} MP</p>
 
@@ -291,8 +297,8 @@ Recommended Smartphones
 
 {% elif phones is defined and not budget_error %}
 <div class="results" role="status">
-<h2 class="section-title">No phones found within ₹{{ budget }}</h2>
-<p>Try increasing your budget. We won't recommend phones above your limit.</p>
+<h2 class="section-title">No phones found within ₹{{ budget }} matching your OS and 5G requirements</h2>
+<p>Change your budget, operating system, or 5G choice to see more results. We won't silently substitute a different option.</p>
 </div>
 {% endif %}
 
