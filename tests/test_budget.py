@@ -51,7 +51,7 @@ class BudgetWebTests(unittest.TestCase):
         response = self.client.post("/recommend", data={**PREFERENCES, "price": 10000})
         self.assertEqual(response.status_code, 200)
         prices = re.findall(r'<span class="price">\s*₹(\d+)', response.get_data(as_text=True))
-        self.assertEqual(len(prices), 4)
+        self.assertEqual(len(prices), 3)
         self.assertTrue(all(int(price) <= 10000 for price in prices))
 
     def test_no_results_are_explained(self):

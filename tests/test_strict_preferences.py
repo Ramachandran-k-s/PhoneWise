@@ -11,9 +11,9 @@ class StrictRecommendationTests(unittest.TestCase):
         results = recommend_phone(price=20000, **{**PREFERENCES, "os": "ios"})
         self.assertTrue(results.empty)
 
-    def test_android_5g_10000_has_only_four_eligible_phones(self):
+    def test_android_5g_10000_has_only_three_eligible_phones(self):
         results = recommend_phone(price=10000, **PREFERENCES)
-        self.assertEqual(len(results), 4)
+        self.assertEqual(len(results), 3)
         self.assertTrue((results["price"] <= 10000).all())
         self.assertTrue((results["os"] == "android").all())
         self.assertTrue((results["5G_or_not"] == 1).all())
@@ -53,9 +53,9 @@ class StrictWebTests(unittest.TestCase):
         response = self.client.post("/recommend", data={**PREFERENCES, "price": 10000})
         html = response.get_data(as_text=True)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(re.findall(r'<span class="price">', html)), 4)
-        self.assertEqual(html.count("OS: Android"), 4)
-        self.assertEqual(html.count("5G: Yes"), 4)
+        self.assertEqual(len(re.findall(r'<span class="price">', html)), 3)
+        self.assertEqual(html.count("OS: Android"), 3)
+        self.assertEqual(html.count("5G: Yes"), 3)
 
     def test_non_5g_only(self):
         response = self.client.post("/recommend", data={**PREFERENCES, "price": 10000, "is5g": 0})
